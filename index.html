@@ -23,6 +23,9 @@ main{display:grid;grid-template-columns:minmax(340px,520px) 1fr;gap:20px;padding
   main>section{overflow-y:auto;min-height:0;padding-right:6px}
   main>section.preview{position:static;align-self:stretch} /* 아래쪽 .preview 규칙보다 우선 */
 }
+body.elem .only-mid,body.mid .only-elem{display:none}
+header .seg button{background:transparent;color:#fff}
+header .seg button.on{background:#fff;color:var(--navy)}
 .lab{display:flex;justify-content:space-between;align-items:flex-end}
 .x{border:0;background:none;color:#b91c1c;font-size:13px;cursor:pointer;padding:0 2px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -54,9 +57,16 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1>학습 보고 카드 · 중고등</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v0.6</small></header>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v0.7</small>
+  <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div></header>
 <main>
 <section>
+  <div class="panel" id="exampleBar" style="display:none;background:#fff8e6;border-color:#f3d27a">
+    <b>지금 보이는 내용은 예시입니다.</b> 오른쪽 카드가 어떻게 나오는지 보고, 직접 쓰려면 비우고 시작하세요.
+    <div class="btns"><button class="btn fill" id="exampleClear" type="button">예시 지우고 시작하기</button></div>
+  </div>
+  <datalist id="subjList"><option>국어</option><option>수학</option><option>영어</option><option>사고력 수학</option><option>독서논술</option><option>과학</option></datalist>
+  <datalist id="gradeList"><option>A</option><option>B</option><option>C</option><option>perfect</option><option>매우 잘함</option><option>잘함</option><option>보통</option><option>노력 필요</option></datalist>
   <div class="panel">
     <h2>1. 보고 종류와 학생</h2>
     <div class="seg" id="kindSeg"><button data-v="day">일일 보고</button><button data-v="week">주간 보고</button><button data-v="month">월간 보고</button></div>
@@ -70,13 +80,41 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <div class="hint">카드 맨 위 큰 글씨. 비우고 특이사항만 쓰면 특이사항이 이 자리에 나옵니다.</div>
   </div>
 
-  <div class="panel">
+  <div class="panel only-elem">
+    <h2>2. 수업 정보 (필요시 작성)</h2>
+    <div class="row">
+      <div><label>과목 (기억됨)</label><input id="subject" list="subjList" placeholder="예: 수학"></div>
+      <div><label>교재</label><input id="book" placeholder="예: 우공비 문해 공식 3단계"></div>
+    </div>
+    <label>진도</label>
+    <textarea id="prog" placeholder="예: 6. 그림그래프 / 문해 훈련18 돌멩이 스프"></textarea>
+    <div class="row">
+      <div><label>테스트</label><input id="test" placeholder="예: Word test 19/19"></div>
+      <div><label>과제 이행도</label><input id="hwGrade" list="gradeList" placeholder="예: A, perfect"></div>
+    </div>
+    <label><span class="pP"></span> 과제</label>
+    <textarea id="eHw" placeholder="예: The foolish donkey 3번 쓰고 암기"></textarea>
+    <label>다음 시간 예고</label>
+    <input id="next" placeholder="예: 포유류인 돌고래만의 특징 알아보기">
+    <div id="elemEvalSlot"></div>
+  </div>
+  <div class="panel only-elem">
+    <h2>3. 수업 이야기 (자세히)</h2>
+    <div class="hint">배운 내용과 아이가 어떻게 해냈는지 자세히 써 주세요. 어머님들이 가장 꼼꼼히 읽는 부분입니다. 이모지도 됩니다 🙂</div>
+    <textarea id="story" style="min-height:220px" placeholder="예: 《그림그래프》 단원에서 개념을 정리한 뒤 여러 유형의 문제를 풀어 보았습니다.📝 …"></textarea>
+    <label>태도 · 생활 (필요시 작성)</label>
+    <textarea id="life" placeholder="예: 수업 전에 미리 교재를 펴고 기다리는 모습이 의젓했습니다."></textarea>
+  </div>
+
+  <div class="panel only-mid">
     <h2>2~4. 현황 · 과제 · 학습 정도 (필요시 작성)</h2>
     <div class="hint" style="margin-bottom:6px">2~4번을 적지 않을 때는 5번 특이사항에 적어 주세요. 특이사항이 카드 가운데에 크게 나옵니다.</div>
+    <div id="evalWrap">
     <label id="evalLabel"></label>
     <div id="evalList"></div>
     <div class="btns"><button class="btn" id="evalAdd" type="button">+ 현황 칸 추가</button></div>
     <div class="hint" id="evalHint"></div>
+    </div>
     <label><span class="pw"></span> 과제</label>
     <textarea id="hwText" placeholder="예: 워크북 p.20~25, 단어 Day 7 암기"></textarea>
     <div class="row">
@@ -124,7 +162,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
       <div class="btns"><button class="btn" id="logoClear">로고 지우기</button></div>
     </details>
   </div>
-  <div class="btns"><button class="btn" id="clearForm">학생 내용 비우기 (학원 정보·인사 문구는 유지)</button></div>
+  <div class="btns"><button class="btn" id="clearForm">학생 내용 비우기 (학원 정보·인사 문구는 유지)</button><button class="btn" id="exampleFill" type="button">예시로 채워 보기</button></div>
 </section>
 
 <section class="preview">
@@ -145,7 +183,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 <script>
 'use strict';
 // ───────── 저장 (이 브라우저에만) ─────────
-const LS_SET = 'cardnews.settings', LS_DRAFT = 'cardnews.draft';
+// 초등·중고등은 입력 내용을 따로 보관 (학원 정보·인사 문구는 같이 씀)
+const MODE = (() => { try { return localStorage.getItem('cardnews.mode') === 'elem' ? 'elem' : 'mid'; } catch (e) { return 'mid'; } })();
+const ELEM = MODE === 'elem';
+const LS_SET = 'cardnews.settings', LS_DRAFT = ELEM ? 'cardnews.draft.elem' : 'cardnews.draft';
+const hasDraft = (() => { try { return localStorage.getItem(LS_DRAFT) != null; } catch (e) { return false; } })();
 const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const $ = id => document.getElementById(id);
@@ -154,21 +196,22 @@ const DEFAULT_CLOSE = {
   P: '아이의 학업은 물론, 그 밖에 궁금하신 점이나 상담받고 싶은 내용이 있으시면 언제든 편하게 남겨 주세요. 상담의 문은 늘 열려 있습니다.',
   S: '공부 말고도 고민이나 이야기하고 싶은 게 있으면 언제든 편하게 말해 줘. 선생님은 항상 네 이야기를 들을 준비가 되어 있어.'
 };
-const SET_FIELDS = ['academy', 'phone', 'teacher', 'closeP', 'closeS'];
-const DRAFT_FIELDS = ['name', 'date', 'summary', 'hwText', 'hwRate', 'level', 'note', 'noteS', 'msgP', 'msgS'];
+const SET_FIELDS = ['academy', 'phone', 'teacher', 'closeP', 'closeS', 'subject'];
+const DRAFT_FIELDS = ['name', 'date', 'summary', 'hwText', 'hwRate', 'level', 'note', 'noteS', 'msgP', 'msgS',
+  'book', 'prog', 'test', 'hwGrade', 'eHw', 'next', 'story', 'life']; // 줄 2: 초등 칸
 let settings = load(LS_SET), draft = load(LS_DRAFT);
 // 평가 칸: 보고 종류마다 따로 보관 (종류를 바꿔도 안 지워짐)
 const EVAL_MAX = { day: 5, week: 5, month: 6 };
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const CATS = ['학업', '태도', '모의고사', '중간고사', '기말고사', '직접 입력'];
-const newEval = kind => ({ day: '월', cat: '학업', title: '', score: '', max: kind === 'month' ? '' : '100', text: '' });
+const CATS = ELEM ? ['KTC 월말평가', '단원평가', '학업', '태도', '생활', '직접 입력'] : ['학업', '태도', '모의고사', '중간고사', '기말고사', '직접 입력'];
+const newEval = kind => ({ day: '월', cat: CATS[0], title: '', score: '', max: kind === 'month' ? '' : '100', text: '' });
 function initEvals() {
   const e = draft.evals || {};
   if (!e.day && (draft.score || draft.evalText)) e.day = [{ ...newEval('day'), score: draft.score || '', max: draft.scoreMax || '100', text: draft.evalText || '' }]; // v0.1 저장분 옮김
   ['day', 'week', 'month'].forEach(k => { if (!Array.isArray(e[k]) || !e[k].length) e[k] = [newEval(k)]; });
   return e;
 }
-let state = { kind: draft.kind || 'day', aud: 'parent', noteMode: draft.noteMode || 'same', keys: draft.keys || [], logoImg: null, evals: initEvals() };
+let state = { kind: draft.kind || 'day', aud: 'parent', noteMode: draft.noteMode || 'same', keys: draft.keys || [], logoImg: null, evals: initEvals(), isExample: !!draft.isExample };
 
 // ───────── 이름·조사 ─────────
 const hasBatchim = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
@@ -235,8 +278,22 @@ const KEYS = [
   { k: '컨디션 난조', warn: 1, P: ['{P} 컨디션이 좋지 않아 보여 무리하지 않도록 조절했습니다.', '건강이 회복되면 다시 힘을 낼 수 있도록 살피겠습니다.', '피곤해하는 모습이 있어 충분한 휴식을 부탁드립니다.'],
     S: ['몸이 안 좋았는데도 와 줘서 고마워. 푹 쉬고 건강 먼저 챙기자.', '컨디션 회복이 제일 먼저야. 무리하지 마!', '아플 땐 쉬어도 돼. 공부는 선생님이 같이 따라잡아 줄게.'] },
   { k: '시험 대비', P: ['다가오는 시험에 대비해 핵심 내용을 집중적으로 정리하고 있습니다.', '시험까지 남은 기간 동안 약한 부분을 꼼꼼히 보완하겠습니다.', '실전 연습을 통해 시간 관리와 실수 줄이기를 함께 준비하고 있습니다.'],
-    S: ['시험까지 선생님이랑 같이 차근차근 준비하자!', '지금까지 한 것만으로도 충분히 잘할 수 있어. 자신감 갖자.', '약한 부분만 조금 더 다듬으면 돼. 끝까지 파이팅!'] }
+    S: ['시험까지 선생님이랑 같이 차근차근 준비하자!', '지금까지 한 것만으로도 충분히 잘할 수 있어. 자신감 갖자.', '약한 부분만 조금 더 다듬으면 돼. 끝까지 파이팅!'] },
+  // 초등에서만 보이는 키워드
+  { k: '스스로 해결', elem: 1, P: ['바로 답을 알려 주기보다 생각할 시간을 주었더니 조건을 다시 살펴보고 스스로 해결해 냈습니다.🙂', '어려운 문제도 포기하지 않고 끝까지 스스로 풀어내는 모습이 대견했습니다.', '도움 없이 혼자 힘으로 해결해 칭찬을 많이 받았습니다.👏'],
+    S: ['혼자 힘으로 끝까지 풀어낸 거 정말 대단해!', '스스로 해결했을 때 기분 좋았지? 그게 진짜 실력이야.', '포기하지 않고 끝까지 생각한 너, 최고야!'] },
+  { k: '흥미·호기심', elem: 1, P: ['새로 배운 내용을 무척 신기해하며 흥미롭게 들었습니다.✨', '궁금한 것을 계속 물어보며 호기심 가득한 눈빛으로 수업에 참여했습니다.', '재미있게 배우는 모습 덕분에 수업 분위기가 아주 밝았습니다.😊'],
+    S: ['궁금해하는 그 마음이 공부를 재미있게 만들어!', '신기해하며 듣는 모습이 정말 귀여웠어.😊', '다음 시간에도 재미있는 거 같이 알아보자!'] },
+  { k: '칭찬 스티커', elem: 1, P: ['오늘 칭찬 스티커를 받았습니다! 가정에서도 칭찬 한마디 부탁드립니다.⭐', '열심히 한 덕분에 칭찬 스티커를 받아 무척 뿌듯해했습니다.💯', '모두 ⭐표를 받아 스스로도 자랑스러워했습니다.'],
+    S: ['칭찬 스티커 받은 거 축하해! ⭐', '오늘 정말 잘해서 스티커 받았지? 선생님도 뿌듯해!', '다음에도 스티커 모으러 가 보자!💯'] },
+  { k: '바른 글씨', elem: 1, P: ['글씨를 또박또박 바르게 써서 공책 정리가 아주 깔끔했습니다.✏️', '바른 글씨로 차분하게 쓰는 습관이 잘 잡혀 가고 있습니다.', '받아쓰기와 정리에서 글씨가 한결 반듯해졌습니다.'],
+    S: ['글씨를 또박또박 쓴 거 정말 멋져!', '공책 정리가 깔끔해서 선생님이 감동했어.✏️', '바른 글씨는 공부의 첫걸음이야. 최고!'] }
 ];
+// 초등 부모님용은 인사·맺음을 더 다정하게 (이모지 포함)
+if (ELEM) {
+  OPEN.P = ['안녕하세요~🙂 {P} {N}의 수업 소식 전해 드립니다.', '안녕하세요!🤗 {N}의 {P} 수업 모습을 전해 드려요.', '안녕하세요? {P}도 열심히 한 {N}의 수업 이야기를 전해 드립니다.📚'];
+  CLOSE.P = ['앞으로도 우리 {N}가 즐겁게 배울 수 있도록 세심히 살피겠습니다.👩‍🏫', '가정에서도 따뜻한 칭찬 한마디 부탁드립니다. 큰 힘이 됩니다.😊', '다음 시간에도 {N}와 즐겁게 함께하겠습니다.🙂'];
+}
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function fill(t, f, kind) { const p = PERIOD[kind]; return t.replace(/\{N\}/g, f.N).replace(/\{A\}/g, f.A).replace(/\{Pn\}/g, p.Pn).replace(/\{P\}/g, p.P); }
 function makeMsg(who, keys, name, kind) {
@@ -263,7 +320,7 @@ const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 
 // ───────── 카드 그리기 (캔버스 하나로 미리보기·PNG·PDF 공용) ─────────
 const W = 1080, PAD = 60, FONT = '"Noto Sans KR","Malgun Gothic",sans-serif';
-const THEME = { parent: '#27235f', student: '#0e7c74' };
+const THEME = ELEM ? { parent: '#c2410c', student: '#7c3aed' } : { parent: '#27235f', student: '#0e7c74' };
 function wrap(ctx, text, maxW) {
   const out = [];
   String(text).split('\n').forEach(para => {
@@ -292,8 +349,10 @@ function render(ctx, d, dry) {
   if (!dry) { ctx.fillStyle = '#f3f3f6'; ctx.fillRect(0, 0, W, ctx.canvas.height); }
 
   let y = PAD + 30;
-  f(700, 26); txt(`${p.en} · ${p.w} 보고`, PAD, y, c);
-  y += 76; f(900, 62); txt(d.name ? `${d.name} 학생 ${p.w} 보고` : `${p.w} 학습 보고`, PAD, y, '#1d1d22');
+  const subj = ELEM ? d.subject : '';
+  const what = ELEM ? `${subj ? subj + ' ' : ''}${d.kind === 'day' ? '수업 소식' : p.w + ' 소식'}` : `${p.w} 보고`;
+  f(700, 26); txt(`${p.en} · ${ELEM && subj ? subj : p.w + ' 보고'}`, PAD, y, c);
+  y += 76; f(900, 62); txt(d.name ? `${d.name} 학생 ${what}` : (ELEM ? what : `${p.w} 학습 보고`), PAD, y, '#1d1d22');
   y += 50; f(400, 28); txt(`${periodText(d.kind, d.date)} · ${forParent ? '학부모님께' : (d.name ? d.name + ' 학생에게' : '학생에게')}`, PAD, y, '#6b6b75');
   // 오른쪽 위: 로고 + 학원 이름
   if (!dry) {
@@ -311,9 +370,10 @@ function render(ctx, d, dry) {
   const IW = W - PAD * 2, IP = 40;
   // 맨 위 큰 상자: 한 줄이 있으면 한 줄, 없으면 특이사항이 올라옴. 둘 다 있으면 특이사항은 아래 제자리.
   const noteTxt = (d.noteMode === 'split' && !forParent ? d.noteS : d.note) || '';
-  const rows = evalRows(d);
-  // 현황·과제·학습 정도(2~4)를 하나도 안 쓰면 특이사항을 카드 가운데 크게
-  const bigNote = !!noteTxt && !rows.length && !d.hwText && d.hwRate === '' && !d.level;
+  const rows = ELEM && d.kind !== 'month' ? [] : evalRows(d); // 초등은 월간에만 종합 칸
+  const info = ELEM ? [['교재', d.book], ['진도', d.prog], ['테스트', d.test], ['과제 이행도', d.hwGrade], [`${p.P} 과제`, d.eHw], ['다음 시간', d.next]].filter(r => r[1]) : [];
+  // 본문(중고등 2~4 / 초등 수업 정보·이야기)을 하나도 안 쓰면 특이사항을 카드 가운데 크게
+  const bigNote = !!noteTxt && !rows.length && !d.hwText && d.hwRate === '' && !d.level && !info.length && !d.story && !d.life;
   const hero = d.summary ? { label: p.one, text: d.summary, size: 46 } : (noteTxt && !bigNote) ? { label: '특이사항', text: noteTxt, size: 36 } : null;
   if (hero) {
     const lh = Math.round(hero.size * 1.39);
@@ -390,6 +450,21 @@ function render(ctx, d, dry) {
     });
     return ry - top + 28;
   };
+  // 초등 수업 정보: 이름표 | 내용 (내용은 줄바꿈)
+  if (info.length) {
+    const LW = 200, VX = PAD + IP + LW, VW = IW - IP * 2 - LW, LH = 46;
+    f(400, 30); const blocks = info.map(([k, v]) => [k, wrap(ctx, v, VW)]);
+    const h = 96 + blocks.reduce((s, b) => s + b[1].length * LH + 16, 0) + 12;
+    box(PAD, y, IW, h, '#fff', '#e2e2ea');
+    dot(PAD + IP, y + 58, c); f(700, 26); txt('수업 정보', PAD + IP + 24, y + 58, '#55555f');
+    let iy = y + 96;
+    blocks.forEach(([k, lines]) => {
+      f(700, 28); txt(k, PAD + IP, iy + 32, c);
+      f(400, 30); lines.forEach((l, i) => txt(l, VX, iy + 32 + i * LH, '#1d1d22'));
+      iy += lines.length * LH + 16;
+    });
+    y += h + 20;
+  }
   if (rows.length) {
     const h = drawRows(y, true);
     box(PAD, y, IW, h, '#fff', '#e2e2ea');
@@ -398,12 +473,16 @@ function render(ctx, d, dry) {
     y += h + 20;
   }
   section(`${p.w} 과제`, d.hwText);
+  if (ELEM) {
+    section(`${p.P} 수업 이야기`, d.story);
+    section('태도 · 생활', d.life);
+  }
   if (d.summary && !bigNote) section('특이사항', noteTxt);
   section(forParent ? '학부모님께' : (d.name ? `${nameForms(d.name).N}에게` : '너에게'), forParent ? d.msgP : d.msgS);
   section(forParent ? '언제든 편하게 말씀해 주세요' : '언제든 이야기해 줘', forParent ? d.closeP : d.closeS, { bg: c + '14' });
 
   y += 20; f(700, 26);
-  txt([d.academy, d.phone, d.teacher].filter(Boolean).join(' · '), PAD, y, '#6b6b75');
+  txt([d.academy, d.phone, subj && d.teacher ? `${subj} 담당 ${d.teacher}` : d.teacher].filter(Boolean).join(' · '), PAD, y, '#6b6b75');
   txt(fmt(new Date()), W - PAD, y, '#6b6b75', 'right');
   return y + PAD;
 }
@@ -415,7 +494,8 @@ function evalRows(d) {
     return {
       chip: d.kind === 'week' ? r.day : d.kind === 'month' ? (custom ? (title || '기타') : r.cat) : '',
       title: custom ? '' : title, text,
-      scoreStr: score ? (max ? `${score} / ${max}` : `${score}${d.kind === 'month' && r.cat === '모의고사' ? '등급' : '점'}`) : '', // 모의고사는 만점 없으면 등급 dayIdx: DAYS.indexOf(r.day)
+      scoreStr: score ? (max ? `${score} / ${max}` : `${score}${d.kind === 'month' && r.cat === '모의고사' ? '등급' : '점'}`) : '', // 모의고사는 만점 없으면 등급
+      dayIdx: DAYS.indexOf(r.day)
     };
   }).filter(Boolean);
   if (d.kind === 'week') rows.sort((a, b) => a.dayIdx - b.dayIdx); // 요일 순 (같은 요일은 쓴 순서)
@@ -477,7 +557,7 @@ async function dlPdf(aud) {
 function persist() {
   const s = {}; SET_FIELDS.forEach(k => s[k] = $(k).value);
   s.logo = settings.logo; settings = s;
-  const d = { kind: state.kind, keys: state.keys, evals: state.evals, noteMode: state.noteMode }; DRAFT_FIELDS.forEach(k => d[k] = $(k).value);
+  const d = { kind: state.kind, keys: state.keys, evals: state.evals, noteMode: state.noteMode, isExample: state.isExample }; DRAFT_FIELDS.forEach(k => d[k] = $(k).value);
   save(LS_SET, settings); save(LS_DRAFT, d);
 }
 let raf = 0;
@@ -490,6 +570,9 @@ function refresh() {
   $('noteLabel').textContent = split ? '부모님용 특이사항' : '부모님·학생 카드에 똑같이 들어갑니다';
   $('noteSBox').style.display = split ? '' : 'none';
   $('summaryLabel').textContent = PERIOD[state.kind].one;
+  $('exampleBar').style.display = state.isExample ? '' : 'none';
+  if (ELEM) $('evalWrap').style.display = state.kind === 'month' ? '' : 'none'; // 초등은 월간 종합만
+  document.querySelectorAll('.pP').forEach(s => s.textContent = PERIOD[state.kind].P);
   document.querySelectorAll('.pw').forEach(s => s.textContent = PERIOD[state.kind].w);
   $('periodHint').textContent = '카드에 표시: ' + periodText(state.kind, $('date').value);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(() => drawTo($('cv'), state.aud));
@@ -516,6 +599,30 @@ function renderEvalForm() {
   $('evalAdd').disabled = list.length >= EVAL_MAX[k];
   $('evalHint').textContent = list.length >= EVAL_MAX[k] ? `최대 ${EVAL_MAX[k]}칸까지 쓸 수 있습니다.` : '비워 둔 칸은 카드에 나오지 않습니다.' + (k === 'week' ? ' 카드에는 요일 순으로 나옵니다.' : '');
 }
+// 처음 열었을 때·"예시로 채워 보기": 가상 학생 예시
+const EXAMPLE = ELEM ? {
+  name: '김하늘', summary: '', book: '우공비 초등수학 3-2', prog: '6. 그림그래프 — 개념 정리, 유형 문제', test: '', hwGrade: 'A', eHw: '익힘책 p.52~53 풀어 오기', next: '그림그래프 단원 정리 문제',
+  story: '《그림그래프》 단원에서 개념을 정리한 뒤 여러 유형의 문제를 풀어 보며 배운 내용을 확인했습니다.📝\n하늘이는 표의 자료를 그림그래프로 나타내는 과정에서 그림 하나가 나타내는 수량을 정확히 구분하고, 그래프를 꼼꼼하게 완성했습니다.✏️ 다만 문제의 지문이 길어지면 무엇을 구해야 하는지 파악하는 데 잠시 시간이 걸렸습니다. 바로 풀이를 알려 주기보다 생각할 시간을 주었더니 조건을 다시 살펴보고 스스로 해결해 냈습니다.🙂',
+  life: '수업 전에 미리 교재를 펴고 기다리는 모습이 의젓했습니다.',
+  msgP: '앞으로도 문제를 차분히 읽고 필요한 정보를 찾아내는 연습을 이어 가며 문제 이해력을 더 키워 가겠습니다.👩‍🏫',
+  msgS: '하늘아, 긴 문제도 끝까지 읽고 스스로 해결한 거 정말 멋졌어! 다음 시간에도 같이 해 보자!',
+  keys: ['스스로 해결', '꼼꼼함'],
+  evals: { month: [{ ...newEval('month'), cat: 'KTC 월말평가', title: '11월', score: '92', max: '100', text: '계산 실수 1개 말고는 모두 정답' }, { ...newEval('month'), cat: '태도', text: '질문이 늘고 발표도 자신 있게 했습니다.' }] }
+} : {
+  name: '김하늘', summary: '집중력이 눈에 띄게 좋아진 하루', hwText: 'Day 8 단어 암기, 워크북 p.20~25', hwRate: '90', level: '우수', note: '다음 주 화요일 단원평가가 있습니다.',
+  keys: ['집중력', '성실함'],
+  evals: { day: [{ ...newEval('day'), title: '영단어 테스트', score: '46', max: '50', text: 'Day 7 단어, 철자 실수 2개' }, { ...newEval('day'), title: '독해 3지문', max: '', text: '3지문 중 2지문 정답, 추론 문제에서 시간 부족' }],
+    month: [{ ...newEval('month'), cat: '모의고사', title: '11월 학력평가', score: '2', max: '' }, { ...newEval('month'), cat: '태도', text: '수업 집중도가 높아지고 질문이 늘었습니다.' }] }
+};
+function applyExample() {
+  DRAFT_FIELDS.forEach(k => $(k).value = EXAMPLE[k] || '');
+  $('date').value = todayIso();
+  if (ELEM && !$('subject').value) $('subject').value = '수학';
+  draft = {}; state.evals = initEvals(); Object.assign(state.evals, JSON.parse(JSON.stringify(EXAMPLE.evals)));
+  state.keys = EXAMPLE.keys.slice(); state.kind = 'day'; state.noteMode = 'same';
+  if (!ELEM) ['P', 'S'].forEach(w => $('msg' + w).value = makeMsg(w, state.keys, EXAMPLE.name, 'day'));
+  state.isExample = true;
+}
 function setLogo(src) {
   if (!src) { state.logoImg = null; return refresh(); }
   const img = new Image(); img.onload = () => { state.logoImg = img; refresh(); }; img.src = src;
@@ -529,9 +636,25 @@ function init() {
   document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { $(b.dataset.clear).value = ''; refresh(); });
   DRAFT_FIELDS.forEach(k => { if (draft[k] != null) $(k).value = draft[k]; });
   if (!$('date').value) $('date').value = todayIso();
+  // 초등/중고등 화면
+  document.body.classList.add(MODE);
+  $('appTitle').textContent = '학습 보고 카드 · ' + (ELEM ? '초등' : '중고등');
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === MODE));
+  $('modeSeg').onclick = e => {
+    const v = e.target.dataset.v; if (!v || v === MODE) return;
+    persist(); try { localStorage.setItem('cardnews.mode', v); } catch (er) {} location.reload();
+  };
+  if (ELEM) {
+    $('elemEvalSlot').appendChild($('evalWrap'));
+    // 초등은 2·3번 뒤라 특이사항부터 번호를 하나씩 당김 (5→4, 6→5, 7→6)
+    document.querySelectorAll('h2, label').forEach(el => {
+      const n = el.firstChild; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^([5-7])([.-])/, (m, a, b) => (a - 1) + b);
+    });
+  }
+  if (!hasDraft) applyExample(); // 처음 연 브라우저는 예시부터
   renderEvalForm();
 
-  $('chips').innerHTML = KEYS.map(e => `<button type="button" class="${e.warn ? 'warn' : ''}" data-k="${e.k}">${e.k}</button>`).join('');
+  $('chips').innerHTML = KEYS.filter(e => ELEM || !e.elem).map(e => `<button type="button" class="${e.warn ? 'warn' : ''}" data-k="${e.k}">${e.k}</button>`).join('');
   const syncChips = () => document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', state.keys.includes(b.dataset.k)));
   syncChips();
   $('chips').onclick = e => {
@@ -575,7 +698,7 @@ function init() {
     state.noteMode = v; refresh();
   };
   $('audSeg').onclick =e => { if (e.target.dataset.v) { state.aud = e.target.dataset.v; refresh(); } };
-  document.querySelector('main').addEventListener('input', e => { if (e.target.type !== 'file') refresh(); });
+  document.querySelector('main').addEventListener('input', e => { if (e.target.type !== 'file') { state.isExample = false; refresh(); } }); // 고치기 시작하면 내 것
   $('logo').onchange = e => {
     const file = e.target.files[0]; if (!file) return;
     const r = new FileReader();
@@ -583,10 +706,15 @@ function init() {
     r.readAsDataURL(file);
   };
   $('logoClear').onclick = () => { settings.logo = ''; $('logo').value = ''; save(LS_SET, settings); setLogo(''); };
-  $('clearForm').onclick = () => {
-    if (!confirm('학생 이름·평가·과제·특이사항·전하는 말을 모두 비울까요?')) return;
+  const clearAll = () => {
     DRAFT_FIELDS.forEach(k => $(k).value = ''); $('date').value = todayIso();
-    draft = {}; state.evals = initEvals(); state.keys = []; syncChips(); renderEvalForm(); refresh();
+    draft = {}; state.evals = initEvals(); state.keys = []; state.isExample = false; syncChips(); renderEvalForm(); refresh();
+  };
+  $('clearForm').onclick = () => { if (confirm('학생 이름·현황·과제·특이사항·전하는 말을 모두 비울까요?')) clearAll(); };
+  $('exampleClear').onclick = clearAll;
+  $('exampleFill').onclick = () => {
+    if (!state.isExample && DRAFT_FIELDS.some(k => k !== 'date' && $(k).value.trim()) && !confirm('지금 쓴 내용을 지우고 예시로 채울까요?')) return;
+    applyExample(); syncChips(); renderEvalForm(); refresh();
   };
   $('dlPng').onclick = () => dlPng(state.aud).then(() => toast('이미지를 저장했습니다'));
   $('dlPdf').onclick = () => dlPdf(state.aud).then(() => toast('PDF를 저장했습니다'));
