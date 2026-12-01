@@ -57,15 +57,16 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v0.7</small>
-  <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div></header>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v0.8</small>
+  <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div>
+  <button class="btn" id="clearTop" type="button" style="border-color:#fff;white-space:nowrap">× 한꺼번에 지우기</button></header>
 <main>
 <section>
   <div class="panel" id="exampleBar" style="display:none;background:#fff8e6;border-color:#f3d27a">
     <b>지금 보이는 내용은 예시입니다.</b> 오른쪽 카드가 어떻게 나오는지 보고, 직접 쓰려면 비우고 시작하세요.
     <div class="btns"><button class="btn fill" id="exampleClear" type="button">예시 지우고 시작하기</button></div>
   </div>
-  <datalist id="subjList"><option>국어</option><option>수학</option><option>영어</option><option>사고력 수학</option><option>독서논술</option><option>과학</option></datalist>
+  <datalist id="subjList"><option>수학</option><option>영어</option></datalist>
   <datalist id="gradeList"><option>A</option><option>B</option><option>C</option><option>perfect</option><option>매우 잘함</option><option>잘함</option><option>보통</option><option>노력 필요</option></datalist>
   <div class="panel">
     <h2>1. 보고 종류와 학생</h2>
@@ -76,32 +77,32 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     </div>
     <div class="hint" id="periodHint"></div>
     <label><span id="summaryLabel"></span> (필요시 작성)</label>
-    <input id="summary" placeholder="예: 집중력이 눈에 띄게 좋아진 한 주">
+    <input id="summary" placeholder="예: 분수 계산이 빨라진 한 주 / 단어 시험 만점 행진!">
     <div class="hint">카드 맨 위 큰 글씨. 비우고 특이사항만 쓰면 특이사항이 이 자리에 나옵니다.</div>
   </div>
 
   <div class="panel only-elem">
     <h2>2. 수업 정보 (필요시 작성)</h2>
     <div class="row">
-      <div><label>과목 (기억됨)</label><input id="subject" list="subjList" placeholder="예: 수학"></div>
-      <div><label>교재</label><input id="book" placeholder="예: 우공비 문해 공식 3단계"></div>
+      <div><label>과목 (기억됨)</label><input id="subject" list="subjList" placeholder="예: 수학 / 영어"></div>
+      <div><label>교재</label><input id="book" placeholder="예: 우공비 초등수학 3-2 / Story Book 3"></div>
     </div>
     <label>진도</label>
-    <textarea id="prog" placeholder="예: 6. 그림그래프 / 문해 훈련18 돌멩이 스프"></textarea>
+    <textarea id="prog" placeholder="예: 6. 그림그래프 / Unit 5 The foolish donkey"></textarea>
     <div class="row">
-      <div><label>테스트</label><input id="test" placeholder="예: Word test 19/19"></div>
+      <div><label>테스트</label><input id="test" placeholder="예: 단원평가 90점 / Word test 19/19"></div>
       <div><label>과제 이행도</label><input id="hwGrade" list="gradeList" placeholder="예: A, perfect"></div>
     </div>
     <label><span class="pP"></span> 과제</label>
-    <textarea id="eHw" placeholder="예: The foolish donkey 3번 쓰고 암기"></textarea>
+    <textarea id="eHw" placeholder="예: 익힘책 p.52~53 / The foolish donkey 단어 3번 쓰고 암기"></textarea>
     <label>다음 시간 예고</label>
-    <input id="next" placeholder="예: 포유류인 돌고래만의 특징 알아보기">
+    <input id="next" placeholder="예: 그림그래프 단원 정리 / 친구들과 단어 Bingo Game">
     <div id="elemEvalSlot"></div>
   </div>
   <div class="panel only-elem">
     <h2>3. 수업 이야기 (자세히)</h2>
     <div class="hint">배운 내용과 아이가 어떻게 해냈는지 자세히 써 주세요. 어머님들이 가장 꼼꼼히 읽는 부분입니다. 이모지도 됩니다 🙂</div>
-    <textarea id="story" style="min-height:220px" placeholder="예: 《그림그래프》 단원에서 개념을 정리한 뒤 여러 유형의 문제를 풀어 보았습니다.📝 …"></textarea>
+    <textarea id="story" style="min-height:220px" placeholder="예(수학): 《그림그래프》 단원에서 개념을 정리한 뒤 여러 유형의 문제를 풀어 보았습니다.📝 …&#10;예(영어): Story 단어를 듣고 발음하며 스스로 받아 써 본 뒤 단어 test에서 만점을 받았습니다.💯 …"></textarea>
     <label>태도 · 생활 (필요시 작성)</label>
     <textarea id="life" placeholder="예: 수업 전에 미리 교재를 펴고 기다리는 모습이 의젓했습니다."></textarea>
   </div>
@@ -116,7 +117,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <div class="hint" id="evalHint"></div>
     </div>
     <label><span class="pw"></span> 과제</label>
-    <textarea id="hwText" placeholder="예: 워크북 p.20~25, 단어 Day 7 암기"></textarea>
+    <textarea id="hwText" placeholder="예: 쎈 수학 p.40~45, 오답 노트 / 단어 Day 7 암기, 워크북 p.20~25"></textarea>
     <div class="row">
       <div><label>과제 완료율 (%)</label><input id="hwRate" type="number" min="0" max="100" placeholder="비우면 표시 안 함"></div>
       <div><label>학습 이해도</label><select id="level"><option value="">표시 안 함</option><option>매우 우수</option><option>우수</option><option>보통</option><option>노력 중</option><option>보충 필요</option></select></div>
@@ -235,7 +236,7 @@ const OPEN = {
       '안녕하세요. {N}의 {P} 공부 모습을 정리해 보내 드립니다.',
       '늘 믿고 맡겨 주셔서 감사합니다. {P} {N}의 학습 상황을 말씀드립니다.',
       '안녕하세요, {N} 담당 선생님입니다. {P} 함께한 시간을 짧게 전해 드립니다.'],
-  S: ['{A}, {P}도 정말 수고 많았어!', '{A}, {P} 공부한 거 선생님이 정리해 봤어.', '{A}! {P}도 끝까지 함께해 줘서 고마워.', '{A}, {P} 하루하루 애쓴 거 다 보고 있었어.']
+  S: ['{A}, {P}도 정말 수고 많았어!', '{A}, {P} 공부한 거 선생님이 정리해 봤어.', '{A}! {P}도 끝까지 함께해 줘서 고마워.', '{A}, {P}도 열심히 애쓴 거 선생님이 다 보고 있었어.']
 };
 const CLOSE = {
   P: ['앞으로도 {N}가 즐겁게 성장할 수 있도록 세심히 살피겠습니다.', '가정에서도 따뜻한 칭찬 한마디 부탁드립니다. 큰 힘이 됩니다.',
@@ -289,6 +290,46 @@ const KEYS = [
   { k: '바른 글씨', elem: 1, P: ['글씨를 또박또박 바르게 써서 공책 정리가 아주 깔끔했습니다.✏️', '바른 글씨로 차분하게 쓰는 습관이 잘 잡혀 가고 있습니다.', '받아쓰기와 정리에서 글씨가 한결 반듯해졌습니다.'],
     S: ['글씨를 또박또박 쓴 거 정말 멋져!', '공책 정리가 깔끔해서 선생님이 감동했어.✏️', '바른 글씨는 공부의 첫걸음이야. 최고!'] }
 ];
+// 문장 더 넣기: 같은 키워드라도 매번 다른 말이 나오도록
+const MORE = {
+  '성실함': { P: ['한결같은 성실함 덕분에 실력이 차곡차곡 쌓이고 있습니다.', '작은 것 하나도 대충 넘기지 않는 모습이 참 믿음직스럽습니다.', '{N}의 성실한 태도는 선생님들 사이에서도 늘 칭찬이 자자합니다.'],
+    S: ['네가 성실하게 해 온 하루하루가 지금 다 빛나고 있어.', '대충 하지 않는 네 모습, 정말 믿음직해!', '선생님들끼리도 네 칭찬 많이 해. 정말이야!'] },
+  '집중력': { P: ['몰입해서 문제를 푸는 모습에 선생님도 감탄했습니다.', '흔들림 없는 집중력으로 수업 내용을 빠짐없이 소화했습니다.', '{P} 수업의 처음부터 끝까지 눈빛이 살아 있었습니다.'],
+    S: ['푹 빠져서 문제 푸는 모습, 정말 멋졌어!', '{Pn} 처음부터 끝까지 눈빛이 반짝반짝했어.', '그 집중력이면 뭐든 해낼 수 있어!'] },
+  '성적 향상': { P: ['눈에 띄는 성장에 선생님도 함께 기뻤습니다. 아낌없는 칭찬 부탁드립니다.', '노력이 결과로 이어지는 경험을 하며 자신감도 함께 자라고 있습니다.', '한 단계 올라선 실력이 확실히 보입니다.'],
+    S: ['와, 진짜 많이 올랐어! 선생님도 너무 기뻐!', '노력하면 된다는 걸 네가 직접 보여 줬어.', '한 단계 올라선 너, 정말 자랑스러워!'] },
+  '과제 완벽': { P: ['과제 하나하나에 정성이 느껴져 감동했습니다.', '스스로 계획을 세워 과제를 해내는 모습이 대견합니다.', '과제를 성실히 해 온 덕분에 수업 진도가 훨씬 수월했습니다.'],
+    S: ['과제에 정성이 가득 느껴졌어. 고마워!', '스스로 챙겨서 해 온 거, 진짜 멋있다!', '네 과제 보고 선생님 기분이 정말 좋아졌어.'] },
+  '적극적 참여': { P: ['{N} 덕분에 수업 분위기가 한층 활기찼습니다.', '자기 생각을 또렷하게 말하는 모습이 무척 인상 깊었습니다.', '친구들 앞에서도 당당하게 발표하는 모습이 멋졌습니다.'],
+    S: ['네 생각을 또렷하게 말하는 거 정말 멋졌어!', '당당하게 발표하는 너, 반짝반짝 빛났어!', '네 덕분에 수업이 훨씬 재미있었어.'] },
+  '꼼꼼함': { P: ['한 문제 한 문제 정성껏 푸는 모습이 믿음직스럽습니다.', '검토까지 스스로 챙기는 꼼꼼함이 돋보였습니다.'],
+    S: ['검토까지 스스로 챙긴 거, 진짜 프로 같았어!', '정성껏 푼 게 다 보여. 최고야!'] },
+  '이해력': { P: ['어려운 내용도 금세 이해하고 응용까지 해내 놀라웠습니다.', '원리를 이해하려고 끝까지 고민하는 모습이 훌륭합니다.'],
+    S: ['원리까지 이해하려는 네 모습 정말 멋져!', '응용 문제까지 척척! 대단해!'] },
+  '자신감': { P: ['표정에서 자신감이 느껴질 만큼 한층 성장했습니다.', '"할 수 있어요"라는 말이 늘어 선생님도 뿌듯합니다.'],
+    S: ['"할 수 있어요!" 하는 네 목소리 너무 좋았어.', '자신감 있는 네 표정, 계속 보고 싶어!'] },
+  '꾸준함': { P: ['느리더라도 멈추지 않는 꾸준함이 큰 힘이 되고 있습니다.', '매일의 작은 노력이 모여 단단한 실력이 되고 있습니다.'],
+    S: ['멈추지 않고 계속하는 너, 정말 대단해.', '매일 조금씩, 그게 제일 멋진 공부법이야!'] },
+  '노력 중': { P: ['아직 서툰 부분도 있지만 한 걸음씩 분명히 나아가고 있습니다.', '어려워도 끝까지 해 보려는 마음이 무엇보다 소중합니다.', '조금만 더 힘을 내면 곧 좋은 결과가 있을 거라 믿습니다.'],
+    S: ['어려워도 끝까지 해 보려는 그 마음이 제일 소중해.', '조금만 더 힘내자. 선생님이 옆에 있을게!', '천천히 가도 괜찮아. 분명히 나아지고 있어.'] }
+};
+Object.entries(MORE).forEach(([k, v]) => { const e = KEYS.find(x => x.k === k); if (e) { e.P = e.P.concat(v.P); e.S = e.S.concat(v.S); } });
+KEYS.push(
+  { k: '밝은 에너지', P: ['늘 밝은 웃음으로 수업 분위기를 환하게 만들어 줍니다.😊', '{N}의 긍정적인 에너지 덕분에 교실이 늘 따뜻합니다.', '힘든 문제 앞에서도 웃으며 도전하는 모습이 참 보기 좋습니다.'],
+    S: ['네 웃음 덕분에 교실이 환해져!😊', '언제나 밝은 너, 선생님의 비타민이야!', '웃으면서 도전하는 너, 정말 멋져!'] },
+  { k: '끈기', P: ['풀리지 않는 문제도 끝까지 붙잡고 해결해 내는 끈기가 대단합니다.', '쉽게 포기하지 않는 모습에서 큰 가능성이 보입니다.', '몇 번이고 다시 도전하는 모습이 정말 대견했습니다.'],
+    S: ['끝까지 붙잡고 풀어낸 거 정말 대단해!', '포기하지 않는 너는 이미 멋진 사람이야.', '다시 도전하는 용기, 선생님이 제일 좋아하는 모습이야!'] },
+  { k: '복습 습관', P: ['배운 내용을 스스로 복습해 오는 좋은 습관이 자리 잡았습니다.', '복습 덕분에 지난 내용도 정확히 기억하고 있습니다.', '오답을 다시 풀어 보는 습관이 실력을 단단하게 만들고 있습니다.'],
+    S: ['스스로 복습해 온 거 다 티 나! 정말 멋져.', '틀린 문제 다시 풀어 본 거, 그게 진짜 공부야!', '복습하는 습관이면 무서울 게 없어!'] },
+  { k: '모범·배려', P: ['친구들에게 먼저 설명해 주는 따뜻한 모습을 보였습니다.', '수업 태도가 바르고 모범적이라 다른 친구들에게도 좋은 영향을 줍니다.', '어려워하는 친구를 도와주는 마음씨가 참 예쁩니다.'],
+    S: ['친구 도와주는 네 마음, 정말 예뻐!', '네가 모범이 되어 줘서 선생님이 든든해.', '설명해 주는 너, 꼭 작은 선생님 같았어!'] },
+  { k: '발전 가능성', P: ['지금의 노력이라면 앞으로가 더욱 기대되는 학생입니다.', '{N}에게는 아직 꺼내지 않은 힘이 많습니다. 함께 키워 가겠습니다.', '성장 속도가 눈에 보여 앞으로가 정말 기대됩니다.'],
+    S: ['너는 앞으로 훨씬 더 잘하게 될 거야. 선생님은 알아!', '네 안에 숨은 힘이 정말 많아. 같이 꺼내 보자!', '지금처럼만 하면 어디까지 갈지 몰라!'] }
+);
+OPEN.P.push('안녕하세요, 어머님·아버님. {P}도 {N}와 즐겁게 공부했습니다.', '항상 응원해 주셔서 감사합니다. {N}의 {P} 소식을 기쁜 마음으로 전해 드립니다.');
+OPEN.S.push('{A}, {P}도 반짝반짝 빛났어!', '{A}! 선생님이 {P} 칭찬할 게 정말 많아.');
+CLOSE.P.push('{N}의 오늘이 내일의 자신감이 되도록 곁에서 든든히 돕겠습니다.', '언제나 {N}의 편에서 함께 고민하고 함께 기뻐하겠습니다.');
+CLOSE.S.push('오늘도 고생 많았어. 맛있는 거 먹고 푹 쉬어!', '넌 할 수 있어. 선생님이 늘 응원해!');
 // 초등 부모님용은 인사·맺음을 더 다정하게 (이모지 포함)
 if (ELEM) {
   OPEN.P = ['안녕하세요~🙂 {P} {N}의 수업 소식 전해 드립니다.', '안녕하세요!🤗 {N}의 {P} 수업 모습을 전해 드려요.', '안녕하세요? {P}도 열심히 한 {N}의 수업 이야기를 전해 드립니다.📚'];
@@ -587,14 +628,14 @@ function renderEvalForm() {
     <div class="row">
       ${k === 'week' ? `<select class="narrow" data-f="day">${opts(DAYS, r.day)}</select>` : ''}
       ${k === 'month' ? `<select class="narrow" style="flex-basis:120px" data-f="cat">${opts(CATS, r.cat)}</select>` : ''}
-      <input data-f="title" value="${esc(r.title)}" placeholder="${k === 'month' ? (r.cat === '직접 입력' ? '분류 이름 (예: 독서 습관)' : '제목 (선택, 예: 11월 학력평가)') : '항목 이름 (예: 단어 시험)'}">
+      <input data-f="title" value="${esc(r.title)}" placeholder="${k === 'month' ? (r.cat === '직접 입력' ? '분류 이름 (예: 독서 습관)' : '제목 (선택, 예: 11월 학력평가)') : '항목 이름 (예: 수학 개념 테스트 / 영단어 시험)'}">
       <button class="del" type="button" data-del="${i}" title="이 칸 지우기">×</button>
     </div>
     <div class="row" style="margin-top:6px">
       <input data-f="score" type="number" min="0" value="${esc(r.score)}" placeholder="점수 (선택)">
       <input data-f="max" type="number" min="1" value="${esc(r.max)}" placeholder="만점 (선택)">
     </div>
-    <textarea data-f="text" placeholder="${k === 'month' ? '이번 달 모습을 적어 주세요' : '내용 (선택, 예: 3지문 중 2지문 정답)'}">${esc(r.text)}</textarea>
+    <textarea data-f="text" placeholder="${k === 'month' ? '이번 달 모습을 적어 주세요' : '내용 (선택, 예: 근의 공식 문제 1개 실수 / 3지문 중 2지문 정답)'}">${esc(r.text)}</textarea>
   </div>`).join('');
   $('evalAdd').disabled = list.length >= EVAL_MAX[k];
   $('evalHint').textContent = list.length >= EVAL_MAX[k] ? `최대 ${EVAL_MAX[k]}칸까지 쓸 수 있습니다.` : '비워 둔 칸은 카드에 나오지 않습니다.' + (k === 'week' ? ' 카드에는 요일 순으로 나옵니다.' : '');
@@ -609,9 +650,9 @@ const EXAMPLE = ELEM ? {
   keys: ['스스로 해결', '꼼꼼함'],
   evals: { month: [{ ...newEval('month'), cat: 'KTC 월말평가', title: '11월', score: '92', max: '100', text: '계산 실수 1개 말고는 모두 정답' }, { ...newEval('month'), cat: '태도', text: '질문이 늘고 발표도 자신 있게 했습니다.' }] }
 } : {
-  name: '김하늘', summary: '집중력이 눈에 띄게 좋아진 하루', hwText: 'Day 8 단어 암기, 워크북 p.20~25', hwRate: '90', level: '우수', note: '다음 주 화요일 단원평가가 있습니다.',
+  name: '김하늘', summary: '이차방정식 개념이 단단해진 하루', hwText: '쎈 수학 p.40~45, 오답 노트 정리', hwRate: '90', level: '우수', note: '다음 주 화요일 단원평가(이차방정식)가 있습니다.',
   keys: ['집중력', '성실함'],
-  evals: { day: [{ ...newEval('day'), title: '영단어 테스트', score: '46', max: '50', text: 'Day 7 단어, 철자 실수 2개' }, { ...newEval('day'), title: '독해 3지문', max: '', text: '3지문 중 2지문 정답, 추론 문제에서 시간 부족' }],
+  evals: { day: [{ ...newEval('day'), title: '개념 확인 테스트 (이차방정식)', score: '18', max: '20', text: '근의 공식 활용 문제에서 계산 실수 1개' }, { ...newEval('day'), title: '유형 문제 풀이', max: '', text: '15문제 중 13문제 정답, 판별식 응용 문제에서 시간이 조금 걸림' }],
     month: [{ ...newEval('month'), cat: '모의고사', title: '11월 학력평가', score: '2', max: '' }, { ...newEval('month'), cat: '태도', text: '수업 집중도가 높아지고 질문이 늘었습니다.' }] }
 };
 function applyExample() {
@@ -712,6 +753,8 @@ function init() {
   };
   $('clearForm').onclick = () => { if (confirm('학생 이름·현황·과제·특이사항·전하는 말을 모두 비울까요?')) clearAll(); };
   $('exampleClear').onclick = clearAll;
+  // 맨 오른쪽 위: 예시면 바로, 직접 쓴 내용이면 한 번 묻고 모두 지움 (학원 정보·인사 문구는 유지)
+  $('clearTop').onclick = () => { if (state.isExample || confirm('쓴 내용을 모두 지울까요? (학원 정보·인사 문구는 그대로)')) clearAll(); };
   $('exampleFill').onclick = () => {
     if (!state.isExample && DRAFT_FIELDS.some(k => k !== 'date' && $(k).value.trim()) && !confirm('지금 쓴 내용을 지우고 예시로 채울까요?')) return;
     applyExample(); syncChips(); renderEvalForm(); refresh();
