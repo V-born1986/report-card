@@ -54,7 +54,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1>학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v0.5</small></header>
+<header><h1>학습 보고 카드 · 중고등</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v0.6</small></header>
 <main>
 <section>
   <div class="panel">
@@ -71,10 +71,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
   </div>
 
   <div class="panel">
-    <h2>2~4. 평가 · 과제 · 학습 정도</h2>
+    <h2>2~4. 현황 · 과제 · 학습 정도 (필요시 작성)</h2>
+    <div class="hint" style="margin-bottom:6px">2~4번을 적지 않을 때는 5번 특이사항에 적어 주세요. 특이사항이 카드 가운데에 크게 나옵니다.</div>
     <label id="evalLabel"></label>
     <div id="evalList"></div>
-    <div class="btns"><button class="btn" id="evalAdd" type="button">+ 평가 칸 추가</button></div>
+    <div class="btns"><button class="btn" id="evalAdd" type="button">+ 현황 칸 추가</button></div>
     <div class="hint" id="evalHint"></div>
     <label><span class="pw"></span> 과제</label>
     <textarea id="hwText" placeholder="예: 워크북 p.20~25, 단어 Day 7 암기"></textarea>
@@ -310,7 +311,10 @@ function render(ctx, d, dry) {
   const IW = W - PAD * 2, IP = 40;
   // 맨 위 큰 상자: 한 줄이 있으면 한 줄, 없으면 특이사항이 올라옴. 둘 다 있으면 특이사항은 아래 제자리.
   const noteTxt = (d.noteMode === 'split' && !forParent ? d.noteS : d.note) || '';
-  const hero = d.summary ? { label: p.one, text: d.summary, size: 46 } : noteTxt ? { label: '특이사항', text: noteTxt, size: 36 } : null;
+  const rows = evalRows(d);
+  // 현황·과제·학습 정도(2~4)를 하나도 안 쓰면 특이사항을 카드 가운데 크게
+  const bigNote = !!noteTxt && !rows.length && !d.hwText && d.hwRate === '' && !d.level;
+  const hero = d.summary ? { label: p.one, text: d.summary, size: 46 } : (noteTxt && !bigNote) ? { label: '특이사항', text: noteTxt, size: 36 } : null;
   if (hero) {
     const lh = Math.round(hero.size * 1.39);
     f(900, hero.size); const lines = wrap(ctx, hero.text, IW - IP * 2);
@@ -318,6 +322,15 @@ function render(ctx, d, dry) {
     box(PAD, y, IW, h, c);
     dot(PAD + IP, y + 62, '#ffffff99'); f(700, 26); txt(hero.label, PAD + IP + 24, y + 62, '#fff');
     f(900, hero.size); lines.forEach((l, i) => txt(l, PAD + IP, y + 84 + hero.size + i * lh, '#fff'));
+    y += h + 20;
+  }
+  if (bigNote) {
+    const size = 44, lh = 66;
+    f(900, size); const lines = wrap(ctx, noteTxt, IW - IP * 2);
+    const h = Math.max(440, 160 + lines.length * lh), ty = y + 90 + (h - 90 - lines.length * lh) / 2;
+    box(PAD, y, IW, h, c + '14');
+    dot(PAD + IP, y + 62, c); f(700, 26); txt('특이사항', PAD + IP + 24, y + 62, c);
+    f(900, size); lines.forEach((l, i) => txt(l, W / 2, ty + size + i * lh - 10, '#1d1d22', 'center'));
     y += h + 20;
   }
 
@@ -350,8 +363,7 @@ function render(ctx, d, dry) {
     f(400, 31); lines.forEach((l, i) => txt(l, PAD + IP, y + 116 + i * lh, '#1d1d22'));
     y += h + 20;
   };
-  // 평가 목록: 칸마다 [요일/분류] 제목 ······ 점수, 아래에 내용
-  const rows = evalRows(d);
+  // 현황 목록: 칸마다 [요일/분류] 제목 ······ 점수, 아래에 내용
   const drawRows = (top, dry) => { // 높이 계산(dry)과 실제 그리기를 같은 코드로
     const txt = (s, x, y, color, align) => { if (dry) return; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.fillText(s, x, y); };
     const RL = 46;
@@ -382,11 +394,11 @@ function render(ctx, d, dry) {
     const h = drawRows(y, true);
     box(PAD, y, IW, h, '#fff', '#e2e2ea');
     if (!dry) drawRows(y, false);
-    dot(PAD + IP, y + 58, c); f(700, 26); txt(d.kind === 'month' ? '이번 달 종합' : `${p.w} 평가`, PAD + IP + 24, y + 58, '#55555f');
+    dot(PAD + IP, y + 58, c); f(700, 26); txt(d.kind === 'month' ? '이번 달 종합' : `${p.w} 현황`, PAD + IP + 24, y + 58, '#55555f');
     y += h + 20;
   }
   section(`${p.w} 과제`, d.hwText);
-  if (d.summary) section('특이사항', noteTxt);
+  if (d.summary && !bigNote) section('특이사항', noteTxt);
   section(forParent ? '학부모님께' : (d.name ? `${nameForms(d.name).N}에게` : '너에게'), forParent ? d.msgP : d.msgS);
   section(forParent ? '언제든 편하게 말씀해 주세요' : '언제든 이야기해 줘', forParent ? d.closeP : d.closeS, { bg: c + '14' });
 
@@ -487,12 +499,12 @@ const opts = (list, cur) => list.map(o => `<option${o === cur ? ' selected' : ''
 // 평가 칸 목록은 추가·삭제·종류 변경 때만 다시 그림 (입력 중 커서 유지)
 function renderEvalForm() {
   const k = state.kind, list = state.evals[k], w = PERIOD[k].w;
-  $('evalLabel').textContent = k === 'month' ? '이번 달 종합 (분류를 골라 1개 또는 여러 개)' : `${w} 평가 (최대 ${EVAL_MAX[k]}칸)`;
+  $('evalLabel').textContent = k === 'month' ? '이번 달 종합 (분류를 골라 1개 또는 여러 개)' : `${w} 현황 (최대 ${EVAL_MAX[k]}칸)`;
   $('evalList').innerHTML = list.map((r, i) => `<div class="ev" data-i="${i}">
     <div class="row">
       ${k === 'week' ? `<select class="narrow" data-f="day">${opts(DAYS, r.day)}</select>` : ''}
       ${k === 'month' ? `<select class="narrow" style="flex-basis:120px" data-f="cat">${opts(CATS, r.cat)}</select>` : ''}
-      <input data-f="title" value="${esc(r.title)}" placeholder="${k === 'month' ? (r.cat === '직접 입력' ? '분류 이름 (예: 독서 습관)' : '제목 (선택, 예: 11월 학력평가)') : '평가 이름 (예: 단어 시험)'}">
+      <input data-f="title" value="${esc(r.title)}" placeholder="${k === 'month' ? (r.cat === '직접 입력' ? '분류 이름 (예: 독서 습관)' : '제목 (선택, 예: 11월 학력평가)') : '항목 이름 (예: 단어 시험)'}">
       <button class="del" type="button" data-del="${i}" title="이 칸 지우기">×</button>
     </div>
     <div class="row" style="margin-top:6px">
