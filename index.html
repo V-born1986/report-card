@@ -69,7 +69,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.7</small>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.8</small>
   <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div>
   <button class="btn only-mid" id="clsOpen" type="button" style="border-color:#fff;white-space:nowrap">반 관리</button></header>
 <main>
@@ -100,11 +100,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <h2>2. 수업 정보 (필요시 작성)</h2>
     <div class="row">
       <div><label>과목 (기억됨)</label><input id="subject" list="subjList" placeholder="예: 수학 / 영어"></div>
-      <div><label>교재 (누르면 디딤돌 목록 · 직접 쓰기 가능)</label><input id="book" autocomplete="off" placeholder="예: 디딤돌 초등수학 기본+응용 3-2 / Story Book 3"></div>
+      <div><label>교재 (3개까지 · 누르면 디딤돌 목록)</label><input id="book" autocomplete="off" placeholder="예: 디딤돌 초등수학 기본+응용 3-2"></div>
     </div>
     <div class="bookpick" id="bookPick" hidden>
-      <div class="bp-head"><b>디딤돌 교재 고르기</b><button class="x" type="button" id="bookPickClose">닫기 ×</button></div>
-      <div class="hint">학년·학기를 누르면 교재가 나옵니다. 목록에 없으면 칸에 직접 쓰세요.</div>
+      <div class="bp-head"><b>디딤돌 교재 고르기 <span id="bookCnt" style="font-weight:400;color:#888"></span></b><button class="x" type="button" id="bookPickClose">다 골랐어요 ×</button></div>
+      <div class="hint">학년·학기를 누르고 교재를 누르면 추가, 다시 누르면 빠집니다(3개까지). 목록에 없는 교재는 칸에 직접 쓰고, 여러 개면 " / "로 나눠 주세요.</div>
       <div class="chips" id="bookGT"></div>
       <div class="chips" id="bookSeries" style="margin-top:8px"></div>
     </div>
@@ -421,6 +421,7 @@ const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 // ───────── 카드 그리기 (캔버스 하나로 미리보기·PNG·PDF 공용) ─────────
 const W = 1080, PAD = 60, FONT = '"Noto Sans KR","Malgun Gothic",sans-serif';
 const THEME = ELEM ? { parent: '#c2410c', student: '#7c3aed' } : { parent: '#27235f', student: '#0e7c74' };
+const splitBooks = s => String(s || '').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
 function wrap(ctx, text, maxW) {
   const out = [];
   String(text).split('\n').forEach(para => {
@@ -472,7 +473,7 @@ function render(ctx, d, dry) {
   // 맨 위 큰 상자: 한 줄이 있으면 한 줄, 없으면 특이사항이 올라옴. 둘 다 있으면 특이사항은 아래 제자리.
   const noteTxt = (d.noteMode === 'split' && !forParent ? d.noteS : d.note) || '';
   const rows = ELEM && d.kind !== 'month' ? [] : evalRows(d); // 초등은 월간에만 종합 칸
-  const info = ELEM ? [['교재', d.book], ['진도', d.prog], ['테스트', d.test], ['과제 이행도', d.hwGrade], [`${p.P} 과제`, d.eHw], ['다음 시간', d.next]].filter(r => r[1]) : [];
+  const info = ELEM ? [['교재', splitBooks(d.book).join('\n')], ['진도', d.prog], ['테스트', d.test], ['과제 이행도', d.hwGrade], [`${p.P} 과제`, d.eHw], ['다음 시간', d.next]].filter(r => r[1]) : [];
   // 본문(중고등 2~4 / 초등 수업 정보·이야기)을 하나도 안 쓰면 특이사항을 카드 가운데 크게
   const bigNote = !!noteTxt && !rows.length && !d.hwText && d.hwRate === '' && !d.level && !info.length && !d.story && !d.life;
   const hero = d.summary ? { label: p.one, text: d.summary, size: 46 } : (noteTxt && !bigNote) ? { label: '특이사항', text: noteTxt, size: 36 } : null;
@@ -924,20 +925,29 @@ function init() {
     // 최상위 사고력(1A~6B, 5A 없음)·3% 올림피아드는 지금 안 써서 뺌(사용자 요청 2026-12-02)
   ];
   // 교재 칸을 누르면 아래에 고르기 창: 학년·학기 → 그 학기 교재 버튼
+  // 교재는 3개까지, 칸에는 " / "로 이어서 저장 (카드에서는 한 줄에 하나씩)
   let bpGT = '';
+  const BOOK_MAX = 3;
   const drawBooks = () => {
+    const cur = splitBooks($('book').value);
+    $('bookCnt').textContent = `${cur.length}/${BOOK_MAX}`;
     $('bookGT').innerHTML = GT.map(g => `<button type="button" data-g="${g}" class="${g === bpGT ? 'on' : ''}">${g}</button>`).join('');
     const list = !bpGT ? [] : BOOKS.filter(b => b.endsWith(' ' + bpGT));
-    $('bookSeries').innerHTML = list.map(b => `<button type="button" data-b="${b}" class="${b === $('book').value ? 'on' : ''}">${b.replace('디딤돌 초등수학 ', '')}</button>`).join('');
+    $('bookSeries').innerHTML = list.map(b => `<button type="button" data-b="${b}" class="${cur.includes(b) ? 'on' : ''}">${cur.includes(b) ? '✓ ' : ''}${b.replace('디딤돌 초등수학 ', '')}</button>`).join('');
   };
-  const openBooks = () => { if ($('bookPick').hidden) { bpGT = ($('book').value.match(/(\d-\d)$/) || [])[1] || bpGT; drawBooks(); $('bookPick').hidden = false; } };
+  const openBooks = () => { if ($('bookPick').hidden) { bpGT = (splitBooks($('book').value).slice(-1)[0]?.match(/(\d-\d)$/) || [])[1] || bpGT; drawBooks(); $('bookPick').hidden = false; } };
+  $('book').addEventListener('input', () => { if (!$('bookPick').hidden) drawBooks(); });
   $('book').addEventListener('focus', openBooks);
   $('book').addEventListener('click', openBooks);
   $('bookPickClose').onclick = () => { $('bookPick').hidden = true; };
   $('bookGT').onclick = e => { if (e.target.dataset.g) { bpGT = e.target.dataset.g; drawBooks(); } };
   $('bookSeries').onclick = e => {
     const b = e.target.dataset.b; if (!b) return;
-    $('book').value = b; $('book').dispatchEvent(new Event('input', { bubbles: true })); $('bookPick').hidden = true;
+    let cur = splitBooks($('book').value);
+    if (cur.includes(b)) cur = cur.filter(x => x !== b); // 다시 누르면 빼기
+    else if (cur.length >= BOOK_MAX) return toast(`교재는 ${BOOK_MAX}개까지 넣을 수 있습니다. 하나를 다시 눌러 빼 주세요.`);
+    else cur.push(b);
+    $('book').value = cur.join(' / '); $('book').dispatchEvent(new Event('input', { bubbles: true }));
   };
   // 칸 접기: 제목을 누르면 접고 펼침. 처음엔 모두 접힘, 그 뒤엔 이 브라우저에 기억
   const LS_FOLD = 'cardnews.open', foldKey = h => h.textContent.split(' ')[0];
