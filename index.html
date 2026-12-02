@@ -64,7 +64,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.4</small>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.5</small>
   <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div>
   <button class="btn only-mid" id="clsOpen" type="button" style="border-color:#fff;white-space:nowrap">반 관리</button></header>
 <main>
@@ -73,6 +73,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <div id="exampleMsg"><b>지금 보이는 내용은 예시입니다.</b> 오른쪽 카드가 어떻게 나오는지 보고, 직접 쓰려면 비우고 시작하세요.</div>
     <div class="btns" style="margin-top:0"><button class="btn" id="exampleClear" type="button">예시(전체) 지우기</button></div>
   </div>
+  <datalist id="bookList"></datalist>
   <datalist id="subjList"><option>수학</option><option>영어</option></datalist>
   <datalist id="gradeList"><option>A</option><option>B</option><option>C</option><option>perfect</option><option>매우 잘함</option><option>잘함</option><option>보통</option><option>노력 필요</option></datalist>
   <div class="panel">
@@ -95,7 +96,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <h2>2. 수업 정보 (필요시 작성)</h2>
     <div class="row">
       <div><label>과목 (기억됨)</label><input id="subject" list="subjList" placeholder="예: 수학 / 영어"></div>
-      <div><label>교재</label><input id="book" placeholder="예: 우공비 초등수학 3-2 / Story Book 3"></div>
+      <div><label>교재 (누르면 디딤돌 목록 · 직접 쓰기 가능)</label><input id="book" list="bookList" placeholder="예: 디딤돌 초등수학 기본+응용 3-2 / Story Book 3"></div>
     </div>
     <label>진도</label>
     <textarea id="prog" placeholder="예: 6. 그림그래프 / Unit 5 The foolish donkey"></textarea>
@@ -903,6 +904,17 @@ function init() {
   $('name').addEventListener('change', addFromName); // 칸을 벗어날 때도 추가
   $('nameChips').onclick = e => { const i = e.target.dataset.nc; if (i != null) removeSt(+i); };
   $('rosterClear').onclick = () => { if (confirm('학생 목록과 코멘트를 모두 지울까요?')) { state.roster = []; state.pv = -1; renderRoster(); refresh(); } };
+  // 초등 교재 목록: 디딤돌 초등 교재소개(개념이해·개념응용·개념심화, 연산·독해력 제외) 2026-12 기준
+  const GT = ['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2','5-1','5-2','6-1','6-2'];
+  const BOOKS = [
+    ...['원리', '기본', '기본+유형', '기본+응용', '최상위S'].flatMap(s => GT.map(g => `디딤돌 초등수학 ${s} ${g}`)),
+    ...GT.filter(g => !['1-2','2-2'].includes(g)).map(g => `디딤돌 초등수학 교과서 개념 ${g}`),
+    ...['문제유형', '응용'].flatMap(s => GT.slice(4).map(g => `디딤돌 초등수학 ${s} ${g}`)),
+    ...GT.map(g => `최상위 초등수학 ${g}`),
+    ...['1A','1B','2A','2B','3A','3B','4A','4B','5B','6A','6B'].map(g => `최상위 사고력 ${g}`),
+    '3% 올림피아드'
+  ];
+  $('bookList').innerHTML = BOOKS.map(b => `<option value="${b}">`).join('');
   // 칸 접기: 제목을 누르면 접고 펼침. 처음엔 모두 접힘, 그 뒤엔 이 브라우저에 기억
   const LS_FOLD = 'cardnews.open', foldKey = h => h.textContent.split(' ')[0];
   let opened; try { opened = JSON.parse(localStorage.getItem(LS_FOLD)) || []; } catch (e) { opened = []; }
