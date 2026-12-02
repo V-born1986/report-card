@@ -69,7 +69,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.6</small>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.7</small>
   <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div>
   <button class="btn only-mid" id="clsOpen" type="button" style="border-color:#fff;white-space:nowrap">반 관리</button></header>
 <main>
@@ -920,15 +920,14 @@ function init() {
     ...['원리', '기본', '기본+유형', '기본+응용', '최상위S'].flatMap(s => GT.map(g => `디딤돌 초등수학 ${s} ${g}`)),
     ...GT.filter(g => !['1-2','2-2'].includes(g)).map(g => `디딤돌 초등수학 교과서 개념 ${g}`),
     ...['문제유형', '응용'].flatMap(s => GT.slice(4).map(g => `디딤돌 초등수학 ${s} ${g}`)),
-    ...GT.map(g => `최상위 초등수학 ${g}`),
-    ...['1A','1B','2A','2B','3A','3B','4A','4B','5B','6A','6B'].map(g => `최상위 사고력 ${g}`),
-    '3% 올림피아드'
+    ...GT.map(g => `최상위 초등수학 ${g}`)
+    // 최상위 사고력(1A~6B, 5A 없음)·3% 올림피아드는 지금 안 써서 뺌(사용자 요청 2026-12-02)
   ];
   // 교재 칸을 누르면 아래에 고르기 창: 학년·학기 → 그 학기 교재 버튼
   let bpGT = '';
   const drawBooks = () => {
     $('bookGT').innerHTML = GT.map(g => `<button type="button" data-g="${g}" class="${g === bpGT ? 'on' : ''}">${g}</button>`).join('');
-    const list = !bpGT ? [] : BOOKS.filter(b => b.endsWith(' ' + bpGT) || b === `최상위 사고력 ${bpGT[0]}A` || b === `최상위 사고력 ${bpGT[0]}B` || b === '3% 올림피아드');
+    const list = !bpGT ? [] : BOOKS.filter(b => b.endsWith(' ' + bpGT));
     $('bookSeries').innerHTML = list.map(b => `<button type="button" data-b="${b}" class="${b === $('book').value ? 'on' : ''}">${b.replace('디딤돌 초등수학 ', '')}</button>`).join('');
   };
   const openBooks = () => { if ($('bookPick').hidden) { bpGT = ($('book').value.match(/(\d-\d)$/) || [])[1] || bpGT; drawBooks(); $('bookPick').hidden = false; } };
