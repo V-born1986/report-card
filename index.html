@@ -35,6 +35,11 @@ header .seg button.on{background:#fff;color:var(--navy)}
 .panel.folded h2.fold{margin:0}
 .panel.folded h2.fold::after{content:'펼치기 ▾'}
 .panel.folded>:not(h2){display:none!important}
+.bookpick{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#f7f9fc;animation:bpIn .15s ease-out}
+.bookpick[hidden]{display:none}
+.bp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#bookGT button{min-width:52px}
+@keyframes bpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 label{display:block;font-size:13px;color:var(--gray);margin:10px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
 textarea{min-height:70px;resize:vertical;line-height:1.5}
@@ -64,7 +69,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.5</small>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.6</small>
   <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div>
   <button class="btn only-mid" id="clsOpen" type="button" style="border-color:#fff;white-space:nowrap">반 관리</button></header>
 <main>
@@ -73,7 +78,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <div id="exampleMsg"><b>지금 보이는 내용은 예시입니다.</b> 오른쪽 카드가 어떻게 나오는지 보고, 직접 쓰려면 비우고 시작하세요.</div>
     <div class="btns" style="margin-top:0"><button class="btn" id="exampleClear" type="button">예시(전체) 지우기</button></div>
   </div>
-  <datalist id="bookList"></datalist>
   <datalist id="subjList"><option>수학</option><option>영어</option></datalist>
   <datalist id="gradeList"><option>A</option><option>B</option><option>C</option><option>perfect</option><option>매우 잘함</option><option>잘함</option><option>보통</option><option>노력 필요</option></datalist>
   <div class="panel">
@@ -96,7 +100,13 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <h2>2. 수업 정보 (필요시 작성)</h2>
     <div class="row">
       <div><label>과목 (기억됨)</label><input id="subject" list="subjList" placeholder="예: 수학 / 영어"></div>
-      <div><label>교재 (누르면 디딤돌 목록 · 직접 쓰기 가능)</label><input id="book" list="bookList" placeholder="예: 디딤돌 초등수학 기본+응용 3-2 / Story Book 3"></div>
+      <div><label>교재 (누르면 디딤돌 목록 · 직접 쓰기 가능)</label><input id="book" autocomplete="off" placeholder="예: 디딤돌 초등수학 기본+응용 3-2 / Story Book 3"></div>
+    </div>
+    <div class="bookpick" id="bookPick" hidden>
+      <div class="bp-head"><b>디딤돌 교재 고르기</b><button class="x" type="button" id="bookPickClose">닫기 ×</button></div>
+      <div class="hint">학년·학기를 누르면 교재가 나옵니다. 목록에 없으면 칸에 직접 쓰세요.</div>
+      <div class="chips" id="bookGT"></div>
+      <div class="chips" id="bookSeries" style="margin-top:8px"></div>
     </div>
     <label>진도</label>
     <textarea id="prog" placeholder="예: 6. 그림그래프 / Unit 5 The foolish donkey"></textarea>
@@ -914,7 +924,22 @@ function init() {
     ...['1A','1B','2A','2B','3A','3B','4A','4B','5B','6A','6B'].map(g => `최상위 사고력 ${g}`),
     '3% 올림피아드'
   ];
-  $('bookList').innerHTML = BOOKS.map(b => `<option value="${b}">`).join('');
+  // 교재 칸을 누르면 아래에 고르기 창: 학년·학기 → 그 학기 교재 버튼
+  let bpGT = '';
+  const drawBooks = () => {
+    $('bookGT').innerHTML = GT.map(g => `<button type="button" data-g="${g}" class="${g === bpGT ? 'on' : ''}">${g}</button>`).join('');
+    const list = !bpGT ? [] : BOOKS.filter(b => b.endsWith(' ' + bpGT) || b === `최상위 사고력 ${bpGT[0]}A` || b === `최상위 사고력 ${bpGT[0]}B` || b === '3% 올림피아드');
+    $('bookSeries').innerHTML = list.map(b => `<button type="button" data-b="${b}" class="${b === $('book').value ? 'on' : ''}">${b.replace('디딤돌 초등수학 ', '')}</button>`).join('');
+  };
+  const openBooks = () => { if ($('bookPick').hidden) { bpGT = ($('book').value.match(/(\d-\d)$/) || [])[1] || bpGT; drawBooks(); $('bookPick').hidden = false; } };
+  $('book').addEventListener('focus', openBooks);
+  $('book').addEventListener('click', openBooks);
+  $('bookPickClose').onclick = () => { $('bookPick').hidden = true; };
+  $('bookGT').onclick = e => { if (e.target.dataset.g) { bpGT = e.target.dataset.g; drawBooks(); } };
+  $('bookSeries').onclick = e => {
+    const b = e.target.dataset.b; if (!b) return;
+    $('book').value = b; $('book').dispatchEvent(new Event('input', { bubbles: true })); $('bookPick').hidden = true;
+  };
   // 칸 접기: 제목을 누르면 접고 펼침. 처음엔 모두 접힘, 그 뒤엔 이 브라우저에 기억
   const LS_FOLD = 'cardnews.open', foldKey = h => h.textContent.split(' ')[0];
   let opened; try { opened = JSON.parse(localStorage.getItem(LS_FOLD)) || []; } catch (e) { opened = []; }
