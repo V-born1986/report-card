@@ -30,6 +30,11 @@ header .seg button.on{background:#fff;color:var(--navy)}
 .x{border:0;background:none;color:#b91c1c;font-size:13px;cursor:pointer;padding:0 2px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .panel h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
+.panel h2.fold{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.panel h2.fold::after{content:'접기 ▴';flex:none;font-size:12px;font-weight:400;color:var(--muted,#888);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.panel.folded h2.fold{margin:0}
+.panel.folded h2.fold::after{content:'펼치기 ▾'}
+.panel.folded>:not(h2){display:none!important}
 label{display:block;font-size:13px;color:var(--gray);margin:10px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
 textarea{min-height:70px;resize:vertical;line-height:1.5}
@@ -59,7 +64,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.2</small>
+<header><h1 id="appTitle">학습 보고 카드</h1><small>일일 · 주간 · 월간 / 부모님용 · 학생용 v1.3</small>
   <div class="seg" id="modeSeg" style="margin-left:auto;min-width:200px;border-color:#fff4"><button type="button" data-v="elem">초등</button><button type="button" data-v="mid">중고등</button></div>
   <button class="btn only-mid" id="clsOpen" type="button" style="border-color:#fff;white-space:nowrap">반 관리</button></header>
 <main>
@@ -874,6 +879,20 @@ function init() {
   $('name').addEventListener('change', addFromName); // 칸을 벗어날 때도 추가
   $('nameChips').onclick = e => { const i = e.target.dataset.nc; if (i != null) removeSt(+i); };
   $('rosterClear').onclick = () => { if (confirm('학생 목록과 코멘트를 모두 지울까요?')) { state.roster = []; state.pv = -1; renderRoster(); refresh(); } };
+  // 칸 접기: 제목을 누르면 접고 펼침. 처음엔 모두 접힘, 그 뒤엔 이 브라우저에 기억
+  const LS_FOLD = 'cardnews.open', foldKey = h => h.textContent.split(' ')[0];
+  let opened; try { opened = JSON.parse(localStorage.getItem(LS_FOLD)) || []; } catch (e) { opened = []; }
+  document.querySelectorAll('main>section:first-child>.panel>h2').forEach(h => {
+    h.classList.add('fold'); h.tabIndex = 0; h.setAttribute('role', 'button');
+    const p = h.parentElement, set = f => { p.classList.toggle('folded', f); h.setAttribute('aria-expanded', !f); };
+    set(!opened.includes(foldKey(h)));
+    const toggle = () => {
+      const f = !p.classList.contains('folded'); set(f);
+      opened = opened.filter(k => k !== foldKey(h)); if (!f) opened.push(foldKey(h));
+      try { localStorage.setItem(LS_FOLD, JSON.stringify(opened)); } catch (e) {}
+    };
+    h.onclick = toggle; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  });
   $('incCls').checked = state.incCls;
   $('incCls').oninput = e => { state.incCls = e.target.checked; }; // main input 처리(refresh)보다 먼저
   // 반 고르기: 그 반 학생으로 목록을 채움 (같은 이름의 코멘트는 유지)
